@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hallooooo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+JP:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sky:       #c8e6f5;
+  --blue:      #4a8fb5;
+  --deep-blue: #2b6386;
+  --bark:      #2c1f14;
+  --ink:       #131c24;
+  --branch:    #4a3020;
+  --petal:     #f2b8cc;
+  --petal-mid: #e8a0bc;
+  --petal-deep:#d480a0;
+  --leaf:      #5a8c50;
+  --bud:       #c87090;
+}
+
+html, body {
+  min-height: 100%;
+  font-family: 'Cormorant Garamond', serif;
+  background: #eaf5fb;
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ── BLOSSOM BACKGROUND ── */
+.blossom-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* ── DRIFTING PETALS ── */
+.svg-petal {
+  position: fixed;
+  top: -30px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+@keyframes fallPetal {
+  0%   { transform: translateY(-30px) rotate(0deg) translateX(0); opacity: 0; }
+  5%   { opacity: 0.7; }
+  90%  { opacity: 0.5; }
+  100% { transform: translateY(110vh) rotate(360deg) translateX(60px); opacity: 0; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gentleSway {
+  0%, 100% { transform: rotate(-5deg); }
+  50%       { transform: rotate(5deg); }
+}
+
+.page { display: none; min-height: 100vh; position: relative; z-index: 1; }
+.page.active { display: flex; }
+
+/* ── LOGIN PAGE ── */
+#login-page {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  min-height: 100vh;
+}
+
+.main-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(3rem, 9vw, 6rem);
+  color: var(--bark);
+  line-height: 1.1;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: fadeUp 1.2s ease forwards 0.3s;
+}
+
+.login-card {
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(74,143,181,0.18);
+  border-radius: 24px;
+  padding: 3rem 3.5rem;
+  max-width: 420px;
+  width: 100%;
+  opacity: 0;
+  animation: fadeUp 1.2s ease forwards 0.7s;
+  box-shadow: 0 12px 60px rgba(74,143,181,0.14), 0 2px 8px rgba(200,230,245,0.4);
+}
+
+.login-card label {
+  display: block;
+  font-size: 0.82rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--deep-blue);
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: rgba(200,230,245,0.25);
+  border: 1px solid rgba(74,143,181,0.25);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.25s, background 0.25s;
+  margin-bottom: 1.4rem;
+}
+
+.login-card input:focus {
+  border-color: var(--blue);
+  background: rgba(200,230,245,0.5);
+}
+
+.login-card input::placeholder { color: rgba(74,143,181,0.4); }
+
+.enter-btn {
+  width: 56px; height: 56px; padding: 0;
+  font-size: 1.6rem; color: #fff;
+  background: linear-gradient(135deg, #4a8fb5, #2b6386);
+  border: none; border-radius: 50%; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(43,99,134,0.32);
+  display: flex; align-items: center; justify-content: center; margin: 0 auto;
+}
+.enter-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(43,99,134,0.4); }
+.enter-btn:active { transform: translateY(0); }
+
+.error-msg {
+  margin-top: 1rem; color: #b44a4a; font-style: italic;
+  font-size: 0.95rem; min-height: 1.4rem; text-align: center;
+}
+
+.branch-divider {
+  margin: 2rem auto; width: 200px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--sky), transparent);
+}
+
+/* ── TRIBUTE PAGE ── */
+#tribute-page {
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.5rem 5rem;
+}
+
+.tribute-hero {
+  width: 100%; max-width: 700px;
+  padding: 5rem 2rem 2.5rem; text-align: center;
+}
+
+.petal-icon {
+  font-size: 2.8rem; margin-bottom: 1rem; display: block;
+  animation: gentleSway 5s ease-in-out infinite;
+}
+
+.person-greeting {
+  font-family: 'Noto Serif JP', serif; font-weight: 200;
+  font-size: clamp(0.85rem, 2.5vw, 1.05rem);
+  letter-spacing: 0.32em; color: var(--blue);
+  margin-bottom: 0.5rem; opacity: 0;
+  animation: fadeUp 1s ease forwards 0.2s;
+}
+
+.person-name {
+  font-family: 'Cormorant Garamond', serif; font-weight: 300;
+  font-size: clamp(3rem, 9vw, 6.5rem); color: var(--bark);
+  line-height: 1; opacity: 0;
+  animation: fadeUp 1s ease forwards 0.4s;
+}
+
+.tribute-content { max-width: 700px; width: 100%; }
+
+.tribute-box {
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(74,143,181,0.15);
+  border-radius: 20px; padding: 2.5rem 3rem; width: 100%;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  box-shadow: 0 4px 30px rgba(74,143,181,0.08);
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.9; color: #1a2a35; font-weight: 300;
+}
+
+.tribute-box.visible { opacity: 1; transform: translateY(0); }
+.tribute-box p + p { margin-top: 1.1rem; }
+
+.memory-quote {
+  border-left: 3px solid var(--sky); padding-left: 1.5rem;
+  margin: 1.5rem 0; font-style: italic;
+  color: var(--deep-blue); font-size: 1.2rem; line-height: 1.75;
+}
+
+.qualities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 0.8rem; margin-top: 1.5rem;
+}
+
+.quality-tag {
+  background: rgba(200,230,245,0.35);
+  border: 1px solid rgba(74,143,181,0.18);
+  border-radius: 12px; padding: 0.65rem 1rem;
+  text-align: center; font-size: 0.92rem;
+  color: var(--deep-blue); letter-spacing: 0.04em;
+}
+
+.back-btn {
+  margin-top: 3.5rem; padding: 0.8rem 2.2rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem; letter-spacing: 0.12em;
+  color: var(--deep-blue);
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(74,143,181,0.25);
+  border-radius: 40px; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  backdrop-filter: blur(8px);
+}
+.back-btn:hover {
+  background: rgba(200,230,245,0.6);
+  border-color: rgba(74,143,181,0.5);
+}
+
+.photo-carousel {
+  margin-top: 2rem;
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x mandatory;
+}
+
+.photo-carousel::-webkit-scrollbar {
+  height: 8px;
+}
+
+.photo-carousel::-webkit-scrollbar-thumb {
+  background: rgba(74,143,181,0.3);
+  border-radius: 999px;
+}
+
+.photo-card {
+  flex: 0 0 auto;
+  width: 280px;
+  height: 380px;
+  border-radius: 20px;
+  overflow: hidden;
+  scroll-snap-align: center;
+  background: rgba(255,255,255,0.75);
+  border: 1px solid rgba(74,143,181,0.15);
+  box-shadow: 0 8px 30px rgba(74,143,181,0.12);
+}
+
+.photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+
+.surprise-btn {
+  margin: 2rem auto 0;
+  display: block;
+  padding: 0.9rem 2rem;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e8a0bc, #d480a0);
+  color: white;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(212,128,160,0.25);
+  transition: transform 0.2s ease;
+}
+
+.surprise-btn:hover {
+  transform: translateY(-2px);
+}
+
+.surprise-box {
+  margin-top: 1.5rem;
+  text-align: center;
+  display: none;
+  animation: fadeUp 0.6s ease forwards;
+}
+
+.surprise-box img {
+  width: 180px;
+  max-width: 70%;
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+.surprise-box h2 {
+  font-weight: 300;
+  font-size: 2.5rem;
+  color: var(--bark);
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════ PEACH BLOSSOM BACKGROUND ═══════════ -->
+<div class="blossom-bg">
+<svg width="100%" height="100%" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Soft shadow filter for blossoms -->
+    <filter id="softBloom" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowBlue" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- Silhouette blur -->
+    <filter id="silFuzz" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+
+  <!-- ── BASE GRADIENT ── -->
+  <rect width="1400" height="900" fill="url(#bgGrad)"/>
+  <defs>
+    <radialGradient id="bgGrad" cx="60%" cy="45%" r="75%">
+      <stop offset="0%" stop-color="#dff0f9"/>
+      <stop offset="100%" stop-color="#eaf5fb"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ── LARGE LIGHT-BLUE MOON CIRCLE (center-right) ── -->
+  <circle cx="820" cy="430" r="310" fill="#b8ddf0" opacity="0.55" filter="url(#glowBlue)"/>
+  <circle cx="820" cy="430" r="295" fill="#c8e8f5" opacity="0.72"/>
+  <circle cx="820" cy="430" r="292" fill="none" stroke="#a0d0e8" stroke-width="1.5" opacity="0.4"/>
+
+  <!-- ── BACKGROUND SILHOUETTE (faint, blurred) ── -->
+  <g filter="url(#silFuzz)" opacity="0.18" fill="#5aaecc">
+    <!-- Left silhouette branch cluster -->
+    <ellipse cx="170" cy="520" rx="90" ry="55" transform="rotate(-20 170 520)"/>
+    <ellipse cx="110" cy="470" rx="60" ry="38" transform="rotate(-35 110 470)"/>
+    <ellipse cx="200" cy="460" rx="50" ry="32" transform="rotate(10 200 460)"/>
+    <ellipse cx="240" cy="560" rx="70" ry="40" transform="rotate(-10 240 560)"/>
+    <ellipse cx="130" cy="600" rx="55" ry="35" transform="rotate(20 130 600)"/>
+    <ellipse cx="280" cy="490" rx="45" ry="28" transform="rotate(-5 280 490)"/>
+
+    <!-- Right silhouette -->
+    <ellipse cx="1260" cy="200" rx="80" ry="48" transform="rotate(15 1260 200)"/>
+    <ellipse cx="1330" cy="260" rx="60" ry="36" transform="rotate(30 1330 260)"/>
+    <ellipse cx="1220" cy="280" rx="55" ry="34" transform="rotate(-5 1220 280)"/>
+    <ellipse cx="1180" cy="180" rx="48" ry="30" transform="rotate(20 1180 180)"/>
+    <ellipse cx="1310" cy="180" rx="50" ry="28" transform="rotate(-15 1310 180)"/>
+
+    <!-- Bottom silhouette -->
+    <ellipse cx="400" cy="820" rx="75" ry="45" transform="rotate(-15 400 820)"/>
+    <ellipse cx="500" cy="840" rx="60" ry="36" transform="rotate(10 500 840)"/>
+    <ellipse cx="600" cy="860" rx="55" ry="32" transform="rotate(-8 600 860)"/>
+    <ellipse cx="350" cy="860" rx="50" ry="30" transform="rotate(5 350 860)"/>
+  </g>
+
+  <!-- ══════════════════════════════════════════
+       MAIN BRANCH — sweeps from right into center
+  ══════════════════════════════════════════ -->
+  <!-- Trunk -->
+  <path d="M1400,500 C1280,480 1160,440 1060,390 C950,335 870,280 780,230" fill="none" stroke="#3a2410" stroke-width="16" stroke-linecap="round"/>
+  <!-- Upper branch split -->
+  <path d="M1060,390 C1000,350 950,300 900,240 C860,195 830,150 810,100" fill="none" stroke="#3a2410" stroke-width="10" stroke-linecap="round"/>
+  <path d="M900,240 C870,220 840,200 800,190 C770,182 740,178 710,178" fill="none" stroke="#4a3020" stroke-width="6" stroke-linecap="round"/>
+  <!-- Sub branch top right -->
+  <path d="M810,100 C830,75 850,55 880,35" fill="none" stroke="#4a3020" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M810,100 C790,80 770,68 745,60" fill="none" stroke="#4a3020" stroke-width="4" stroke-linecap="round"/>
+  <!-- Lower branch from trunk -->
+  <path d="M1060,390 C1080,420 1100,460 1090,510 C1080,555 1060,590 1040,630" fill="none" stroke="#4a3020" stroke-width="7" stroke-linecap="round"/>
+  <path d="M1040,630 C1020,660 1000,695 980,730" fill="none" stroke="#4a3020" stroke-width="5" stroke-linecap="round"/>
+  <path d="M1040,630 C1070,650 1100,668 1130,678" fill="none" stroke="#4a3020" stroke-width="4" stroke-linecap="round"/>
+  <!-- Far right lower branches -->
+  <path d="M1200,540 C1240,510 1280,490 1330,480" fill="none" stroke="#4a3020" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M1330,480 C1350,470 1375,462 1400,455" fill="none" stroke="#4a3020" stroke-width="4" stroke-linecap="round"/>
+  <path d="M1200,540 C1210,570 1215,600 1210,635" fill="none" stroke="#4a3020" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Small twig accents -->
+  <path d="M950,300 C935,285 920,272 905,262" fill="none" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/>
+  <path d="M905,262 C895,252 880,245 865,242" fill="none" stroke="#5a3a22" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M850,200 C838,188 825,180 810,174" fill="none" stroke="#5a3a22" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- ══════════════════════
+       LEAVES  (green)
+  ══════════════════════ -->
+  <g fill="#4a7a40" stroke="#3a6030" stroke-width="0.6">
+    <!-- Along upper branch -->
+    <ellipse cx="880" cy="245" rx="18" ry="8" transform="rotate(-40 880 245)" opacity="0.88"/>
+    <ellipse cx="855" cy="210" rx="16" ry="7" transform="rotate(-55 855 210)" opacity="0.82"/>
+    <ellipse cx="832" cy="172" rx="14" ry="6" transform="rotate(-30 832 172)" opacity="0.85"/>
+    <ellipse cx="798" cy="195" rx="15" ry="6.5" transform="rotate(20 798 195)" opacity="0.8"/>
+    <ellipse cx="715" cy="182" rx="16" ry="7" transform="rotate(-10 715 182)" opacity="0.78"/>
+    <ellipse cx="748" cy="165" rx="14" ry="6" transform="rotate(35 748 165)" opacity="0.82"/>
+    <!-- Along lower branch -->
+    <ellipse cx="1045" cy="510" rx="17" ry="7" transform="rotate(15 1045 510)" opacity="0.8"/>
+    <ellipse cx="1020" cy="548" rx="15" ry="6.5" transform="rotate(-20 1020 548)" opacity="0.78"/>
+    <ellipse cx="985" cy="622" rx="16" ry="7" transform="rotate(30 985 622)" opacity="0.82"/>
+    <ellipse cx="1060" cy="640" rx="14" ry="6" transform="rotate(-15 1060 640)" opacity="0.76"/>
+    <!-- Right branches -->
+    <ellipse cx="1155" cy="676" rx="15" ry="6.5" transform="rotate(10 1155 676)" opacity="0.8"/>
+    <ellipse cx="1330" cy="478" rx="16" ry="7" transform="rotate(-25 1330 478)" opacity="0.78"/>
+    <ellipse cx="1310" cy="465" rx="13" ry="5.5" transform="rotate(20 1310 465)" opacity="0.74"/>
+  </g>
+
+  <!-- Lighter leaf highlights -->
+  <g fill="#6aaa55" stroke="none" opacity="0.55">
+    <ellipse cx="880" cy="243" rx="12" ry="4" transform="rotate(-40 880 243)"/>
+    <ellipse cx="832" cy="170" rx="10" ry="3.5" transform="rotate(-30 832 170)"/>
+    <ellipse cx="715" cy="180" rx="11" ry="3.8" transform="rotate(-10 715 180)"/>
+    <ellipse cx="985" cy="620" rx="10" ry="3.5" transform="rotate(30 985 620)"/>
+  </g>
+
+  <!-- ══════════════════════════════
+       PEACH BLOSSOMS — helper shapes
+  ══════════════════════════════ -->
+  <!-- Macro: 5-petal blossom at a given cx/cy/r -->
+  <!-- We'll draw each blossom individually for best control -->
+
+  <!-- BLOSSOM 1 — upper branch, prominent -->
+  <g transform="translate(905,255)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#f0c0d5" opacity="0.92" transform="rotate(0)"/>
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#f0c0d5" opacity="0.92" transform="rotate(72)"/>
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#e8aac8" opacity="0.92" transform="rotate(144)"/>
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#f0c0d5" opacity="0.92" transform="rotate(216)"/>
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#e8aac8" opacity="0.92" transform="rotate(288)"/>
+    <circle cx="0" cy="0" r="5.5" fill="#fff8f0" stroke="#e890b8" stroke-width="0.5"/>
+    <!-- Stamens -->
+    <line x1="0" y1="-6" x2="0" y2="-11" stroke="#d4708a" stroke-width="0.6"/><circle cx="0" cy="-11.5" r="1.2" fill="#c8a020"/>
+    <line x1="5.7" y1="-2" x2="10" y2="-4" stroke="#d4708a" stroke-width="0.6"/><circle cx="10.5" cy="-4.3" r="1.2" fill="#c8a020"/>
+    <line x1="3.5" y1="5.5" x2="6" y2="9.5" stroke="#d4708a" stroke-width="0.6"/><circle cx="6.3" cy="10" r="1.2" fill="#c8a020"/>
+    <line x1="-3.5" y1="5.5" x2="-6" y2="9.5" stroke="#d4708a" stroke-width="0.6"/><circle cx="-6.3" cy="10" r="1.2" fill="#c8a020"/>
+    <line x1="-5.7" y1="-2" x2="-10" y2="-4" stroke="#d4708a" stroke-width="0.6"/><circle cx="-10.5" cy="-4.3" r="1.2" fill="#c8a020"/>
+  </g>
+
+  <!-- BLOSSOM 2 -->
+  <g transform="translate(860,205)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#f4c8d8" opacity="0.9" transform="rotate(15)"/>
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#edb0c8" opacity="0.9" transform="rotate(87)"/>
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#f4c8d8" opacity="0.9" transform="rotate(159)"/>
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#edb0c8" opacity="0.9" transform="rotate(231)"/>
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#f4c8d8" opacity="0.9" transform="rotate(303)"/>
+    <circle cx="0" cy="0" r="5" fill="#fff5ee" stroke="#e088b0" stroke-width="0.5"/>
+    <line x1="0" y1="-5.5" x2="0" y2="-10" stroke="#d0688a" stroke-width="0.6"/><circle cx="0" cy="-10.5" r="1.1" fill="#c8a020"/>
+    <line x1="5.2" y1="-2" x2="9" y2="-3.5" stroke="#d0688a" stroke-width="0.6"/><circle cx="9.5" cy="-3.8" r="1.1" fill="#c8a020"/>
+    <line x1="3.2" y1="5" x2="5.5" y2="8.8" stroke="#d0688a" stroke-width="0.6"/><circle cx="5.8" cy="9.3" r="1.1" fill="#c8a020"/>
+    <line x1="-3.2" y1="5" x2="-5.5" y2="8.8" stroke="#d0688a" stroke-width="0.6"/><circle cx="-5.8" cy="9.3" r="1.1" fill="#c8a020"/>
+    <line x1="-5.2" y1="-2" x2="-9" y2="-3.5" stroke="#d0688a" stroke-width="0.6"/><circle cx="-9.5" cy="-3.8" r="1.1" fill="#c8a020"/>
+  </g>
+
+  <!-- BLOSSOM 3 — large, lower central -->
+  <g transform="translate(1005,540)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-16" rx="11" ry="16" fill="#f0bcd0" opacity="0.93" transform="rotate(10)"/>
+    <ellipse cx="0" cy="-16" rx="11" ry="16" fill="#e8a8c4" opacity="0.93" transform="rotate(82)"/>
+    <ellipse cx="0" cy="-16" rx="11" ry="16" fill="#f0bcd0" opacity="0.93" transform="rotate(154)"/>
+    <ellipse cx="0" cy="-16" rx="11" ry="16" fill="#e8a8c4" opacity="0.93" transform="rotate(226)"/>
+    <ellipse cx="0" cy="-16" rx="11" ry="16" fill="#f0bcd0" opacity="0.93" transform="rotate(298)"/>
+    <circle cx="0" cy="0" r="7" fill="#fff8f2" stroke="#e080aa" stroke-width="0.6"/>
+    <line x1="0" y1="-7.5" x2="0" y2="-13" stroke="#cc6888" stroke-width="0.7"/><circle cx="0" cy="-13.8" r="1.4" fill="#c8a020"/>
+    <line x1="7" y1="-2.5" x2="12" y2="-4.5" stroke="#cc6888" stroke-width="0.7"/><circle cx="12.6" cy="-4.8" r="1.4" fill="#c8a020"/>
+    <line x1="4.3" y1="6.5" x2="7.5" y2="11.5" stroke="#cc6888" stroke-width="0.7"/><circle cx="7.8" cy="12.2" r="1.4" fill="#c8a020"/>
+    <line x1="-4.3" y1="6.5" x2="-7.5" y2="11.5" stroke="#cc6888" stroke-width="0.7"/><circle cx="-7.8" cy="12.2" r="1.4" fill="#c8a020"/>
+    <line x1="-7" y1="-2.5" x2="-12" y2="-4.5" stroke="#cc6888" stroke-width="0.7"/><circle cx="-12.6" cy="-4.8" r="1.4" fill="#c8a020"/>
+  </g>
+
+  <!-- BLOSSOM 4 -->
+  <g transform="translate(1065,635)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-14" rx="10" ry="14" fill="#f4c4d4" opacity="0.9" transform="rotate(-20)"/>
+    <ellipse cx="0" cy="-14" rx="10" ry="14" fill="#ecb0c8" opacity="0.9" transform="rotate(52)"/>
+    <ellipse cx="0" cy="-14" rx="10" ry="14" fill="#f4c4d4" opacity="0.9" transform="rotate(124)"/>
+    <ellipse cx="0" cy="-14" rx="10" ry="14" fill="#ecb0c8" opacity="0.9" transform="rotate(196)"/>
+    <ellipse cx="0" cy="-14" rx="10" ry="14" fill="#f4c4d4" opacity="0.9" transform="rotate(268)"/>
+    <circle cx="0" cy="0" r="6" fill="#fff5f0" stroke="#e088a8" stroke-width="0.5"/>
+    <line x1="0" y1="-6.5" x2="0" y2="-11.5" stroke="#ca6880" stroke-width="0.65"/><circle cx="0" cy="-12.2" r="1.3" fill="#c8a020"/>
+    <line x1="6.2" y1="-2.2" x2="10.8" y2="-4" stroke="#ca6880" stroke-width="0.65"/><circle cx="11.4" cy="-4.3" r="1.3" fill="#c8a020"/>
+    <line x1="3.8" y1="6" x2="6.6" y2="10.5" stroke="#ca6880" stroke-width="0.65"/><circle cx="7" cy="11.1" r="1.3" fill="#c8a020"/>
+    <line x1="-3.8" y1="6" x2="-6.6" y2="10.5" stroke="#ca6880" stroke-width="0.65"/><circle cx="-7" cy="11.1" r="1.3" fill="#c8a020"/>
+    <line x1="-6.2" y1="-2.2" x2="-10.8" y2="-4" stroke="#ca6880" stroke-width="0.65"/><circle cx="-11.4" cy="-4.3" r="1.3" fill="#c8a020"/>
+  </g>
+
+  <!-- BLOSSOM 5 — right cluster, large -->
+  <g transform="translate(1155,478)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-15" rx="10.5" ry="15" fill="#eebdd0" opacity="0.92" transform="rotate(5)"/>
+    <ellipse cx="0" cy="-15" rx="10.5" ry="15" fill="#e6a8c2" opacity="0.92" transform="rotate(77)"/>
+    <ellipse cx="0" cy="-15" rx="10.5" ry="15" fill="#eebdd0" opacity="0.92" transform="rotate(149)"/>
+    <ellipse cx="0" cy="-15" rx="10.5" ry="15" fill="#e6a8c2" opacity="0.92" transform="rotate(221)"/>
+    <ellipse cx="0" cy="-15" rx="10.5" ry="15" fill="#eebdd0" opacity="0.92" transform="rotate(293)"/>
+    <circle cx="0" cy="0" r="6.5" fill="#fff8f0" stroke="#dc7ea8" stroke-width="0.6"/>
+    <line x1="0" y1="-7" x2="0" y2="-12.5" stroke="#c86080" stroke-width="0.7"/><circle cx="0" cy="-13.2" r="1.3" fill="#c8a020"/>
+    <line x1="6.6" y1="-2.4" x2="11.5" y2="-4.3" stroke="#c86080" stroke-width="0.7"/><circle cx="12.1" cy="-4.6" r="1.3" fill="#c8a020"/>
+    <line x1="4.1" y1="6.2" x2="7.1" y2="11" stroke="#c86080" stroke-width="0.7"/><circle cx="7.5" cy="11.6" r="1.3" fill="#c8a020"/>
+    <line x1="-4.1" y1="6.2" x2="-7.1" y2="11" stroke="#c86080" stroke-width="0.7"/><circle cx="-7.5" cy="11.6" r="1.3" fill="#c8a020"/>
+    <line x1="-6.6" y1="-2.4" x2="-11.5" y2="-4.3" stroke="#c86080" stroke-width="0.7"/><circle cx="-12.1" cy="-4.6" r="1.3" fill="#c8a020"/>
+  </g>
+
+  <!-- BLOSSOM 6 — right lower -->
+  <g transform="translate(1220,560)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#f2c0d2" opacity="0.88" transform="rotate(-10)"/>
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#e8aac4" opacity="0.88" transform="rotate(62)"/>
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#f2c0d2" opacity="0.88" transform="rotate(134)"/>
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#e8aac4" opacity="0.88" transform="rotate(206)"/>
+    <ellipse cx="0" cy="-13" rx="9" ry="13" fill="#f2c0d2" opacity="0.88" transform="rotate(278)"/>
+    <circle cx="0" cy="0" r="5.5" fill="#fff5f0" stroke="#de80a8" stroke-width="0.5"/>
+    <line x1="0" y1="-6" x2="0" y2="-10.5" stroke="#c86080" stroke-width="0.6"/><circle cx="0" cy="-11.2" r="1.2" fill="#c8a020"/>
+    <line x1="5.7" y1="-2" x2="10" y2="-3.8" stroke="#c86080" stroke-width="0.6"/><circle cx="10.5" cy="-4" r="1.2" fill="#c8a020"/>
+    <line x1="3.5" y1="5.5" x2="6.2" y2="9.8" stroke="#c86080" stroke-width="0.6"/><circle cx="6.5" cy="10.3" r="1.2" fill="#c8a020"/>
+    <line x1="-3.5" y1="5.5" x2="-6.2" y2="9.8" stroke="#c86080" stroke-width="0.6"/><circle cx="-6.5" cy="10.3" r="1.2" fill="#c8a020"/>
+    <line x1="-5.7" y1="-2" x2="-10" y2="-3.8" stroke="#c86080" stroke-width="0.6"/><circle cx="-10.5" cy="-4" r="1.2" fill="#c8a020"/>
+  </g>
+
+  <!-- BLOSSOM 7 — top sub-twig -->
+  <g transform="translate(830,142)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-11" rx="8" ry="11" fill="#f4c8d8" opacity="0.88" transform="rotate(30)"/>
+    <ellipse cx="0" cy="-11" rx="8" ry="11" fill="#ecb4cc" opacity="0.88" transform="rotate(102)"/>
+    <ellipse cx="0" cy="-11" rx="8" ry="11" fill="#f4c8d8" opacity="0.88" transform="rotate(174)"/>
+    <ellipse cx="0" cy="-11" rx="8" ry="11" fill="#ecb4cc" opacity="0.88" transform="rotate(246)"/>
+    <ellipse cx="0" cy="-11" rx="8" ry="11" fill="#f4c8d8" opacity="0.88" transform="rotate(318)"/>
+    <circle cx="0" cy="0" r="4.8" fill="#fff0f5" stroke="#e088a8" stroke-width="0.4"/>
+    <line x1="0" y1="-5.2" x2="0" y2="-9" stroke="#c86080" stroke-width="0.55"/><circle cx="0" cy="-9.6" r="1.1" fill="#c8a020"/>
+    <line x1="5" y1="-1.8" x2="8.6" y2="-3.2" stroke="#c86080" stroke-width="0.55"/><circle cx="9.1" cy="-3.5" r="1.1" fill="#c8a020"/>
+    <line x1="3" y1="5" x2="5.3" y2="8.6" stroke="#c86080" stroke-width="0.55"/><circle cx="5.6" cy="9.1" r="1.1" fill="#c8a020"/>
+    <line x1="-3" y1="5" x2="-5.3" y2="8.6" stroke="#c86080" stroke-width="0.55"/><circle cx="-5.6" cy="9.1" r="1.1" fill="#c8a020"/>
+    <line x1="-5" y1="-1.8" x2="-8.6" y2="-3.2" stroke="#c86080" stroke-width="0.55"/><circle cx="-9.1" cy="-3.5" r="1.1" fill="#c8a020"/>
+  </g>
+
+  <!-- BLOSSOM 8 — top twig left -->
+  <g transform="translate(750,65)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-10" rx="7" ry="10" fill="#f0c4d5" opacity="0.85" transform="rotate(-15)"/>
+    <ellipse cx="0" cy="-10" rx="7" ry="10" fill="#e8b0c8" opacity="0.85" transform="rotate(57)"/>
+    <ellipse cx="0" cy="-10" rx="7" ry="10" fill="#f0c4d5" opacity="0.85" transform="rotate(129)"/>
+    <ellipse cx="0" cy="-10" rx="7" ry="10" fill="#e8b0c8" opacity="0.85" transform="rotate(201)"/>
+    <ellipse cx="0" cy="-10" rx="7" ry="10" fill="#f0c4d5" opacity="0.85" transform="rotate(273)"/>
+    <circle cx="0" cy="0" r="4.2" fill="#fff5f0" stroke="#de80aa" stroke-width="0.4"/>
+    <line x1="0" y1="-4.5" x2="0" y2="-8" stroke="#c87080" stroke-width="0.5"/><circle cx="0" cy="-8.5" r="1" fill="#c8a020"/>
+    <line x1="4.3" y1="-1.5" x2="7.5" y2="-2.8" stroke="#c87080" stroke-width="0.5"/><circle cx="8" cy="-3" r="1" fill="#c8a020"/>
+    <line x1="2.7" y1="4.2" x2="4.7" y2="7.4" stroke="#c87080" stroke-width="0.5"/><circle cx="5" cy="7.8" r="1" fill="#c8a020"/>
+    <line x1="-2.7" y1="4.2" x2="-4.7" y2="7.4" stroke="#c87080" stroke-width="0.5"/><circle cx="-5" cy="7.8" r="1" fill="#c8a020"/>
+    <line x1="-4.3" y1="-1.5" x2="-7.5" y2="-2.8" stroke="#c87080" stroke-width="0.5"/><circle cx="-8" cy="-3" r="1" fill="#c8a020"/>
+  </g>
+
+  <!-- BLOSSOM 9 — on lower right branch -->
+  <g transform="translate(990,725)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#f0bcd0" opacity="0.88" transform="rotate(8)"/>
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#e8a8c2" opacity="0.88" transform="rotate(80)"/>
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#f0bcd0" opacity="0.88" transform="rotate(152)"/>
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#e8a8c2" opacity="0.88" transform="rotate(224)"/>
+    <ellipse cx="0" cy="-12" rx="8.5" ry="12" fill="#f0bcd0" opacity="0.88" transform="rotate(296)"/>
+    <circle cx="0" cy="0" r="5" fill="#fff8f2" stroke="#dc80a8" stroke-width="0.5"/>
+    <line x1="0" y1="-5.5" x2="0" y2="-9.8" stroke="#c86080" stroke-width="0.6"/><circle cx="0" cy="-10.4" r="1.1" fill="#c8a020"/>
+    <line x1="5.3" y1="-2" x2="9.2" y2="-3.5" stroke="#c86080" stroke-width="0.6"/><circle cx="9.7" cy="-3.8" r="1.1" fill="#c8a020"/>
+    <line x1="3.3" y1="5.2" x2="5.7" y2="9.2" stroke="#c86080" stroke-width="0.6"/><circle cx="6" cy="9.7" r="1.1" fill="#c8a020"/>
+    <line x1="-3.3" y1="5.2" x2="-5.7" y2="9.2" stroke="#c86080" stroke-width="0.6"/><circle cx="-6" cy="9.7" r="1.1" fill="#c8a020"/>
+    <line x1="-5.3" y1="-2" x2="-9.2" y2="-3.5" stroke="#c86080" stroke-width="0.6"/><circle cx="-9.7" cy="-3.8" r="1.1" fill="#c8a020"/>
+  </g>
+
+  <!-- BLOSSOM 10 — far right upper -->
+  <g transform="translate(1340,475)" filter="url(#softBloom)">
+    <ellipse cx="0" cy="-11" rx="7.8" ry="11" fill="#f2bcd0" opacity="0.86" transform="rotate(-5)"/>
+    <ellipse cx="0" cy="-11" rx="7.8" ry="11" fill="#e8a8c0" opacity="0.86" transform="rotate(67)"/>
+    <ellipse cx="0" cy="-11" rx="7.8" ry="11" fill="#f2bcd0" opacity="0.86" transform="rotate(139)"/>
+    <ellipse cx="0" cy="-11" rx="7.8" ry="11" fill="#e8a8c0" opacity="0.86" transform="rotate(211)"/>
+    <ellipse cx="0" cy="-11" rx="7.8" ry="11" fill="#f2bcd0" opacity="0.86" transform="rotate(283)"/>
+    <circle cx="0" cy="0" r="4.6" fill="#fff5f0" stroke="#de80a8" stroke-width="0.4"/>
+    <line x1="0" y1="-5" x2="0" y2="-8.8" stroke="#c87080" stroke-width="0.55"/><circle cx="0" cy="-9.3" r="1.1" fill="#c8a020"/>
+    <line x1="4.7" y1="-1.7" x2="8.2" y2="-3" stroke="#c87080" stroke-width="0.55"/><circle cx="8.7" cy="-3.3" r="1.1" fill="#c8a020"/>
+    <line x1="2.9" y1="4.6" x2="5.1" y2="8.1" stroke="#c87080" stroke-width="0.55"/><circle cx="5.4" cy="8.6" r="1.1" fill="#c8a020"/>
+    <line x1="-2.9" y1="4.6" x2="-5.1" y2="8.1" stroke="#c87080" stroke-width="0.55"/><circle cx="-5.4" cy="8.6" r="1.1" fill="#c8a020"/>
+    <line x1="-4.7" y1="-1.7" x2="-8.2" y2="-3" stroke="#c87080" stroke-width="0.55"/><circle cx="-8.7" cy="-3.3" r="1.1" fill="#c8a020"/>
+  </g>
+
+  <!-- BUDS — small rounded teardrop shapes on tips -->
+  <g fill="#d880a0" opacity="0.85">
+    <ellipse cx="878" cy="36" rx="4" ry="6.5" transform="rotate(-15 878 36)"/>
+    <ellipse cx="810" cy="102" rx="3.5" ry="5.5" transform="rotate(20 810 102)"/>
+    <ellipse cx="1095" cy="508" rx="3.8" ry="6" transform="rotate(10 1095 508)"/>
+    <ellipse cx="1130" cy="680" rx="3.5" ry="5.5" transform="rotate(-10 1130 680)"/>
+    <ellipse cx="1215" cy="637" rx="3.5" ry="5.5" transform="rotate(15 1215 637)"/>
+    <ellipse cx="983" cy="732" rx="3.5" ry="5.5" transform="rotate(5 983 732)"/>
+    <ellipse cx="1350" cy="481" rx="3" ry="5" transform="rotate(-20 1350 481)"/>
+    <ellipse cx="746" cy="60" rx="3" ry="5" transform="rotate(-25 746 60)"/>
+  </g>
+  <g fill="#f0a0c0" opacity="0.6">
+    <ellipse cx="877" cy="35" rx="2.5" ry="4" transform="rotate(-15 877 35)"/>
+    <ellipse cx="810" cy="101" rx="2.2" ry="3.5" transform="rotate(20 810 101)"/>
+    <ellipse cx="1095" cy="507" rx="2.4" ry="3.8" transform="rotate(10 1095 507)"/>
+  </g>
+
+  <!-- ── SMALL SCATTERED BLOSSOM CIRCLES (distant/faded) ── -->
+  <g opacity="0.45">
+    <!-- scattered petite blossoms as simple 5-circle groups -->
+    <!-- Group at 930,310 -->
+    <circle cx="921" cy="300" r="5.5" fill="#f0bcd0"/>
+    <circle cx="939" cy="300" r="5.5" fill="#e8a8c2"/>
+    <circle cx="930" cy="290" r="5.5" fill="#f0bcd0"/>
+    <circle cx="921" cy="318" r="5.5" fill="#e8a8c2"/>
+    <circle cx="939" cy="318" r="5.5" fill="#f0bcd0"/>
+    <circle cx="930" cy="308" r="3.8" fill="#fff0f8"/>
+
+    <!-- Group at 1100,420 -->
+    <circle cx="1091" cy="412" r="5" fill="#f4c4d4"/>
+    <circle cx="1109" cy="412" r="5" fill="#ecb0c8"/>
+    <circle cx="1100" cy="403" r="5" fill="#f4c4d4"/>
+    <circle cx="1091" cy="421" r="5" fill="#ecb0c8"/>
+    <circle cx="1109" cy="421" r="5" fill="#f4c4d4"/>
+    <circle cx="1100" cy="412" r="3.5" fill="#fff5f0"/>
+
+    <!-- Group at 1280,525 -->
+    <circle cx="1271" cy="517" r="4.8" fill="#f2bcd0"/>
+    <circle cx="1289" cy="517" r="4.8" fill="#e8aac2"/>
+    <circle cx="1280" cy="509" r="4.8" fill="#f2bcd0"/>
+    <circle cx="1271" cy="525" r="4.8" fill="#e8aac2"/>
+    <circle cx="1289" cy="525" r="4.8" fill="#f2bcd0"/>
+    <circle cx="1280" cy="517" r="3.3" fill="#fff8f2"/>
+  </g>
+
+  <!-- Petal vein lines on prominent blossoms -->
+  <g stroke="#ffffff" stroke-width="0.5" opacity="0.45" fill="none">
+    <line x1="905" y1="243" x2="905" y2="232"/>
+    <line x1="905" y1="243" x2="896" y2="252"/>
+    <line x1="1005" y1="528" x2="1005" y2="516"/>
+    <line x1="1005" y1="528" x2="996" y2="537"/>
+    <line x1="1155" y1="466" x2="1155" y2="455"/>
+    <line x1="1155" y1="466" x2="1146" y2="476"/>
+  </g>
+
+  <!-- Subtle radial glow at circle center -->
+  <radialGradient id="circleGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#e8f6ff" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#c8e8f5" stop-opacity="0"/>
+  </radialGradient>
+  <circle cx="820" cy="430" r="295" fill="url(#circleGlow)"/>
+</svg>
+</div>
+
+<!-- ═══════════ LOGIN PAGE ═══════════ -->
+<div class="page active" id="login-page">
+  <h1 class="main-title">Hallooooo</h1>
+
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <svg width="54" height="54" viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="27" cy="13" rx="6.5" ry="11" fill="rgba(242,188,208,0.88)" stroke="rgba(200,100,140,0.38)" stroke-width="0.9" style="transform-origin:27px 27px;transform:rotate(0deg)"/>
+        <ellipse cx="27" cy="13" rx="6.5" ry="11" fill="rgba(238,170,196,0.88)" stroke="rgba(200,100,140,0.32)" stroke-width="0.9" style="transform-origin:27px 27px;transform:rotate(72deg)"/>
+        <ellipse cx="27" cy="13" rx="6.5" ry="11" fill="rgba(242,188,208,0.88)" stroke="rgba(200,100,140,0.38)" stroke-width="0.9" style="transform-origin:27px 27px;transform:rotate(144deg)"/>
+        <ellipse cx="27" cy="13" rx="6.5" ry="11" fill="rgba(238,170,196,0.88)" stroke="rgba(200,100,140,0.32)" stroke-width="0.9" style="transform-origin:27px 27px;transform:rotate(216deg)"/>
+        <ellipse cx="27" cy="13" rx="6.5" ry="11" fill="rgba(242,188,208,0.88)" stroke="rgba(200,100,140,0.38)" stroke-width="0.9" style="transform-origin:27px 27px;transform:rotate(288deg)"/>
+        <circle cx="27" cy="27" r="5.5" fill="rgba(255,240,248,0.9)" stroke="rgba(200,100,140,0.5)" stroke-width="0.9"/>
+        <circle cx="27" cy="27" r="2.4" fill="rgba(200,160,30,0.75)"/>
+      </svg>
+    </div>
+
+    <label for="name-input">Your Name</label>
+    <input type="text" id="name-input" placeholder="Enter your name" autocomplete="off"/>
+
+    <label for="code-input">Your Secret Code</label>
+    <input type="password" id="code-input" placeholder="••••••••" autocomplete="off"/>
+
+    <button class="enter-btn" onclick="handleLogin()">&#8594;</button>
+    <p class="error-msg" id="error-msg"></p>
+
+    <div class="branch-divider"></div>
+    <p style="font-size:0.85rem;color:rgba(74,143,181,0.5);font-style:italic;text-align:center;line-height:1.8;">
+      I made something special for youu.
+    </p>
+  </div>
+</div>
+
+
+<!-- ═══════════ TRIBUTE PAGE ═══════════ -->
+<div class="page" id="tribute-page">
+  <div class="tribute-hero">
+    <span class="petal-icon">&#127800;</span>
+    <p class="person-greeting" id="person-greeting"></p>
+    <h1 class="person-name" id="person-name"></h1>
+  </div>
+
+  <div class="tribute-content" id="tribute-content"></div>
+
+  <button class="back-btn" onclick="logout()">&#8592; Return</button>
+</div>
+
+
+<script>
+const PEOPLE = {
+
+  "Tanisha|17042024": {
+    name: "Tanisha",
+    greeting: "For my adorable girlfriend",
+    images: [
+      "https://i.ibb.co/Nd8BwF0G/IMG-20260203-WA0035.jpg",
+      "https://i.ibb.co/BKdSCPj9/20240417-193512.jpg",
+      "https://i.ibb.co/ds91RsP1/IMG-20240819-WA0059.jpg"
+    ],
+    surpriseImage : "https://i.ibb.co/Ng3Bw4H4/foryoupage-cat-tyflow.gif",
+    sections: [
+      {
+        body: `<p> Good morninggg to the absolute gem of a person i get to call my girlfriend.</p> 
+
+<p>I want to start off this letter with something i read recently,</p>
+
+<p>"I may never find words beautiful enough to describe all that you mean to me, but I will spend the rest of my life searching for them"</p>
+
+<p>it really resonates with me because it is exactly how i feel.</p>
+
+<p>you have really been such an amazing person over the last 2 years, its been such a wonderful experience getting to know you and having the privilege to love you and be able to call you mine has made me the happiest man in the world.</p>
+
+<p>you are the most beautiful woman ive ever laid my eyes on. the most prettiest ever.</p>
+
+<p>over the last 2 years we've been thru so much, so many good days and a few bad ones too but we both decided to stay thru it all and it really is such a wonderful thing.</p>
+
+<p>being able to love you is such a warm and wonderful feeling my love, every single day i look at you and i somehow manage to fall in love a little bit more.</p>
+
+<p>you have the most prettiest eyes in the whole world and i could look into them forever and ever and ever. you have such a pretty face, so cute and lovely and kissable.
+
+
+<p>and bubba, i want you to know that i love love you and im so very proud of you for everything you've faced and how incredibly well you've been doing and i want you to know that i see your efforts everyday and it makes me so happy to see you working so hard to achieve what you want and it really is so inspirational. and also trust me bubba you'll absolutely ace this upcoming exam bubba i believe in youuu. and also also im so proud of you for your result, you did so goooddd ab toh party hogii.</p>
+
+
+
+<p>anywyasss</p>
+<p> you've stood with me thru everything and you've been such an inspiration to me and i want you to know that i'll always be here for you because i love you so very muchhhhhhh.
+
+
+<p>psps</p>
+<p>I LOVE YOU SO VERY MUCH MY LITTLE SILLY GOOSE AND I HOPE YOU HAVE AN AMAZING DAY TODAYYY</p>
+
+
+<p>some photos i love and a surprise :) </p>
+`
+      }
+    ]
+  }
+};
+
+function normalise(s) { return s.trim().toLowerCase(); }
+
+function handleLogin() {
+  var nameRaw = document.getElementById('name-input').value;
+  var codeRaw = document.getElementById('code-input').value;
+  var match = null;
+  for (var k in PEOPLE) {
+    var parts = k.split('|');
+    if (normalise(nameRaw) === parts[0].toLowerCase() && codeRaw.trim() === parts[1]) {
+      match = PEOPLE[k]; break;
+    }
+  }
+  if (match) {
+    showTributePage(match);
+  } else {
+    var err = document.getElementById('error-msg');
+    err.textContent = "Hmm, that doesn't seem right. Try again?";
+    document.getElementById('name-input').style.borderColor = 'rgba(180,74,74,0.5)';
+    document.getElementById('code-input').style.borderColor = 'rgba(180,74,74,0.5)';
+    setTimeout(function() {
+      err.textContent = '';
+      document.getElementById('name-input').style.borderColor = '';
+      document.getElementById('code-input').style.borderColor = '';
+    }, 3000);
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('login-page').classList.contains('active')) handleLogin();
+});
+
+function showTributePage(data) {
+  document.getElementById('login-page').classList.remove('active');
+  document.getElementById('tribute-page').classList.add('active');
+  document.getElementById('person-greeting').textContent = data.greeting;
+  document.getElementById('person-name').textContent = data.name;
+  var allBody = data.sections.map(function(s) { return s.body; }).join('\n');
+
+  var carouselHTML = '';
+
+  if (data.images && data.images.length) {
+    carouselHTML =
+      '<div class="photo-carousel">' +
+      data.images.map(function(img) {
+        return '<div class="photo-card"><img src="' + img + '" alt="Memory photo"></div>';
+      }).join('') +
+      '</div>';
+  }
+
+  var surpriseHTML = '';
+
+  if (data.surpriseImage) {
+    surpriseHTML =
+      '<button class="surprise-btn" onclick="toggleSurprise()">Press for a surprise</button>' +
+
+      '<div class="surprise-box" id="surprise-box">' +
+      '<img src="' + data.surpriseImage + '" alt="Heart">' +
+      '<h2>I love you so very muchhhh my little silly goose</h2>' +
+      '</div>';
+  }
+
+  document.getElementById('tribute-content').innerHTML =
+    '<div class="tribute-box" id="tribute-box">' +
+    allBody +
+    carouselHTML +
+    surpriseHTML +
+    '</div>';
+  window.scrollTo(0, 0);
+  setTimeout(function() {
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.05 });
+    var box = document.getElementById('tribute-box');
+    if (box) obs.observe(box);
+  }, 100);
+}
+
+function logout() {
+  document.getElementById('tribute-page').classList.remove('active');
+  document.getElementById('login-page').classList.add('active');
+  document.getElementById('name-input').value = '';
+  document.getElementById('code-input').value = '';
+  document.getElementById('tribute-content').innerHTML = '';
+  window.scrollTo(0, 0);
+}
+
+
+function toggleSurprise() {
+  var box = document.getElementById('surprise-box');
+  if (!box) return;
+
+  if (box.style.display === 'block') {
+    box.style.display = 'none';
+  } else {
+    box.style.display = 'block';
+  }
+}
+
+
+// DRIFTING PETALS
+(function spawnPetals() {
+  var shapes = [
+    '<ellipse cx="10" cy="7" rx="8.5" ry="6" fill="rgba(242,188,208,0.78)" transform="rotate(-25 10 7)"/>',
+    '<path d="M9,2 Q16,1 16,9 Q16,17 9,17 Q2,17 2,9 Q2,2 9,2Z" fill="rgba(248,200,220,0.72)"/>',
+    '<path d="M10,1 C16,3 18,9 14,14 C10,19 3,17 2,11 C0,5 4,-1 10,1Z" fill="rgba(232,170,196,0.68)"/>',
+    '<ellipse cx="10" cy="7" rx="7" ry="9" fill="rgba(200,230,245,0.58)" transform="rotate(15 10 7)"/>'
+  ];
+  for (var i = 0; i < 18; i++) {
+    var el = document.createElement('div');
+    el.className = 'svg-petal';
+    var size = Math.round(10 + Math.random() * 14);
+    var shape = shapes[Math.floor(Math.random() * shapes.length)];
+    el.innerHTML = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">' + shape + '</svg>';
+    el.style.left = Math.round(Math.random() * 100) + 'vw';
+    var dur = Math.round((10 + Math.random() * 14) * 10) / 10;
+    var delay = Math.round(Math.random() * 22 * 10) / 10;
+    el.style.animation = 'fallPetal ' + dur + 's ' + delay + 's linear infinite';
+    document.body.appendChild(el);
+  }
+})();
+</script>
+</body>
+</html>
